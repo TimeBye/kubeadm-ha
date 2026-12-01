@@ -10,10 +10,10 @@
 # # 禁用防火墙
 # firewalld_disabled: true
 
-# # 代理设置，若节点不能直接访问公网，可使用下面变量设置代理。
-# http_proxy: 
-# https_proxy: 
-# no_proxy: 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,127.0.0.1,localhost
+# # # 代理设置，若节点不能直接访问公网，可使用下面变量设置代理。
+# # http_proxy: 
+# # https_proxy: 
+# # no_proxy: 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,127.0.0.1,localhost
 
 # # # 自定义hosts记录
 # # # 举例：
@@ -58,11 +58,19 @@
 # # 安装时发现 docker 或者 containerd 配置被修改则强制其重启应用新配置
 # restart_container_manager_force: true
 # # Containerd 版本
-# runc_version: 1.2.6
-# containerd_version: 1.7.28
+# # https://github.com/containerd/containerd/blob/v1.7.36/script/setup/runc-version
+# runc_version: 1.3.6
+# containerd_version: 1.7.36
 
-# runc_download_url: "https://files.saas.hand-china.com/kubeadm-ha/static/runc/v{{ runc_version }}/runc.{{ host_architecture }}"
-# containerd_download_url: "https://files.saas.hand-china.com/kubeadm-ha/static/containerd/v{{ containerd_version }}/containerd-{{ containerd_version }}-linux-{{ host_architecture }}.tar.gz"
+# runc_download_url: "http://file.choerodon.com.cn/kubeadm-ha/static/runc/v{{ runc_version }}/runc.{{ host_architecture }}"
+# containerd_download_url: "http://file.choerodon.com.cn/kubeadm-ha/static/containerd/v{{ containerd_version }}/containerd-{{ containerd_version }}-linux-{{ host_architecture }}.tar.gz"
+# # SHA256 校验值（按架构区分）
+# runc_sha256:
+#   amd64: "3f3921dbbee7723e9868f97e88e51ffc910206e3ba55646e74d93d24ea76023c"
+#   arm64: "6be27a061ef89bb14c6cb495405bba80f46cea213b8f79378a6086b1bac6b747"
+# containerd_sha256:
+#   amd64: "8397454e64fe81d893d26e10f8e393810c15c8ce5b50f6d34bbf1a4d87bfa023"
+#   arm64: "17d4b6e54192bf70ca026519fc266fee82763f56ac969808cb3e878817803b1d"
 
 # # 数据存储目录
 # containerd_storage_dir: "/var/lib/containerd"
@@ -102,8 +110,15 @@
 # docker_version: 25.0.5
 # cri_dockerd_version: 0.3.18
 
-# docker_download_url: "https://mirrors.aliyun.com/docker-ce/linux/static/stable/{{ ansible_architecture }}/docker-{{ docker_version }}.tgz"
-# cri_dockerd_download_url: "https://files.saas.hand-china.com/kubeadm-ha/static/cri-dockerd/v{{ cri_dockerd_version }}/cri-dockerd-{{ cri_dockerd_version }}.{{ host_architecture }}.tgz"
+# docker_download_url: "https://mirrors.aliyun.com/docker-ce/linux/static/stable/{{ ansible_facts['architecture'] }}/docker-{{ docker_version }}.tgz"
+# cri_dockerd_download_url: "http://file.choerodon.com.cn/kubeadm-ha/static/cri-dockerd/v{{ cri_dockerd_version }}/cri-dockerd-{{ cri_dockerd_version }}.{{ host_architecture }}.tgz"
+# # SHA256 校验值（按架构区分，Docker 使用 ansible_facts['architecture']）
+# docker_sha256:
+#   x86_64: "d5ff82e5fd469aab5ce73f01c27fa4ca8df85e5376d8245d012c73694dc2fc95"
+#   aarch64: "cf3529e0e4d46f83c4c57df4f986df86f011313359d86f33b5bfe6f333f12063"
+# cri_dockerd_sha256:
+#   amd64: "937578ddcdb28c71afded3fda25d555e0c9e6d396668977ff98228d55886dc79"
+#   arm64: "d16204a4f01685ba67319adb3acc6a6f3e62d8bcfd87bc67f5e08f7332515a9d"
 
 # # Dockerhub 国内镜像加速地址
 # docker_mirror:
@@ -278,6 +293,7 @@
 #   {% endif %}
 
 # # kubernetes apiserver 的服务 ip
+# # kube_service_subnet 需按 <网络地址>/<掩码> 填写，此处取网段内第 N 个地址（不依赖 ansible.utils 的 ipaddr 过滤器）
 # _kube_service_subnet_parts: "{{ kube_service_subnet.split('/')[0].split('.') | map('int') | list }}"
 # kubernetes_service_ip: "{{ _kube_service_subnet_parts[0] }}.{{ _kube_service_subnet_parts[1] }}.{{ _kube_service_subnet_parts[2] }}.{{ _kube_service_subnet_parts[3] + 1 }}"
 # # 集群 dns 的服务 ip
@@ -349,7 +365,7 @@
 
 # #---------------------------------------------- Nginx 相关参数 --------------------------------------------#
 # # 使用nginx进行apiserver负载时使用的nginx镜像
-# lb_nginx_image: "{{ kube_image_repository }}/nginx:1.25-alpine"
+# lb_nginx_image: "{{ kube_image_repository }}/nginx:1.31-alpine"
 
 # #--------------------------------------------- Haproxy 相关参数 --------------------------------------------#
 # # 使用haproxy进行apiserver负载时使用的haproxy镜像

@@ -64,7 +64,7 @@ jobs:
           dockerhub:
             registry: https://registry-1.docker.io
             repositories:
-              - library/nginx:1.25-alpine
+              - library/nginx:1.31-alpine
               - library/haproxy:2.8-alpine
               - linkvt/osixia_keepalived:stable
         sync-policy:

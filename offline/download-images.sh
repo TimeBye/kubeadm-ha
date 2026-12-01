@@ -2,7 +2,7 @@
 # set -eux;
 
 images="
-nginx:1.25-alpine
+nginx:1.31-alpine
 haproxy:2.8-alpine
 linkvt/osixia_keepalived:stable
 setzero/chrony:3.5
